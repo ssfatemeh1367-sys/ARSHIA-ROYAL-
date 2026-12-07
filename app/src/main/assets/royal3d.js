@@ -55,7 +55,7 @@ function buildScene(){
  // Torches along bridge approaches.
  for(const x of [-worldW*.25,worldW*.25])for(const z of [-3.3,3.3]){const torch=group(scene,x,0,z);cylinder(torch,M.wood,0,.55,0,.08,.11,1,6);sphere(torch,M.fire,0,1.18,0,.18,7);const glow=new THREE.PointLight('#ff9b43',1.8,5);glow.position.set(0,1.2,0);torch.add(glow)}
  // Royal fortresses are separate detailed 3D assemblies.
- for(const side of ['enemy','player']){const posZ=side==='enemy'?-worldH*.43:worldH*.43;for(const laneX of [-worldW*.25,worldW*.25]){const obj=makeTower(side,'princess',laneX,posZ);towerMeshes.set(side+'-princess-'+laneX,obj)}const king=makeTower(side,'king',0,posZ);towerMeshes.set(side+'-king-0',king)}
+ for(const side of ['enemy','player']){const princessZ=side==='enemy'?-worldH*.37:worldH*.37,kingZ=side==='enemy'?-worldH*.445:worldH*.445;for(const laneX of [-worldW*.25,worldW*.25]){const obj=makeTower(side,'princess',laneX,princessZ);towerMeshes.set(side+'-princess-'+laneX,obj)}const king=makeTower(side,'king',0,kingZ);towerMeshes.set(side+'-king-0',king)}
 }
 function makeTower(side,type,x,z){const g=group(scene,x,0,z),enemy=side==='enemy',base=enemy?M.red:M.blue,trim=enemy?M.redLight:M.blueLight,scale=type==='king'?1.25:1;const w=2.2*scale;
  box(g,M.stone,-.05,.08,0,w+0.65,.42,w+0.65);box(g,base,0,.85,0,w,1.55,w);box(g,trim,0,1.63,0,w+.12,.18,w+.12);
