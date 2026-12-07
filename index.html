@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10151b"><title>ARSHIA ROYAL</title>
+<style>
+:root{--gold:#ffd36b;--ink:#111923;--panel:#1b2732;--cream:#fff2cf}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1118;color:white;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:manipulation}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 20%,#263d4a,#0b1118 72%)}
+#game{position:relative;width:min(100vw,56.25vh);height:min(100dvh,177.78vw);max-width:560px;max-height:1000px;display:flex;flex-direction:column;background:#14212a;overflow:hidden;box-shadow:0 0 45px #000b}
+header{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:linear-gradient(90deg,#17232c,#263746);border-bottom:1px solid #ffffff20}
+.brand{font-weight:1000;letter-spacing:1.5px;color:var(--gold);font-size:19px;text-shadow:0 2px 8px #000}.brand small{display:block;font-size:8px;letter-spacing:3px;color:#d9e3e7;text-align:center}
+#timer{font-weight:900;font-variant-numeric:tabular-nums;background:#0b141c;padding:7px 12px;border:1px solid #ffffff2b;border-radius:10px}
+#arena{display:block;width:100%;flex:1;min-height:0;background:#487b54}
+#hud{flex:none;padding:9px 12px 12px;background:linear-gradient(#1b2934,#101820);border-top:1px solid #ffffff20}
+#status{height:20px;text-align:center;font-size:11px;color:#d8e1e4;letter-spacing:.5px}
+.elixirrow{display:flex;align-items:center;gap:8px;margin:2px 0 9px}.elixirlabel{font-size:10px;font-weight:900;color:#e5b7ff}.bar{height:10px;flex:1;background:#080e15;border:1px solid #ffffff2b;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#8b45d4,#e8a7ff);border-radius:20px;transition:width .12s}.count{font-size:13px;font-weight:900;color:#f0d7ff;width:26px;text-align:right}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.card{position:relative;min-width:0;height:76px;border:2px solid #687986;border-radius:11px;background:linear-gradient(150deg,#344957,#17232d);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;box-shadow:0 3px 0 #090f14;cursor:pointer}
+.card.selected{border-color:#ffe08b;box-shadow:0 0 0 2px #ffc94d70,0 0 14px #ffd36b88;transform:translateY(-3px)}
+.card:disabled{filter:grayscale(.8);opacity:.55}.emoji{font-size:27px;line-height:30px}.cname{font-size:10px;font-weight:900}.cost{position:absolute;top:-6px;left:-5px;width:21px;height:21px;border-radius:50%;background:#a44ed5;border:2px solid #f3d7ff;font-size:11px;font-weight:900;display:grid;place-items:center}
+#bottomrow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:10px;color:#aab9c1}
+button{font:inherit}#restart{background:#e8bd62;color:#211a0d;border:0;border-radius:8px;padding:7px 12px;font-weight:900}
+#overlay{position:absolute;inset:58px 0 0;background:#071019d9;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:5}
+#overlay.show{display:flex}.modal{background:linear-gradient(145deg,#283d4b,#111b24);border:1px solid #f6d17b88;border-radius:20px;padding:26px 20px;width:100%;box-shadow:0 15px 50px #000b}.modal h1{color:var(--gold);font-size:30px;margin:0 0 8px}.modal p{color:#d5e0e5;line-height:1.5}
+@media(max-height:650px){header{height:48px}#hud{padding:5px 9px 7px}.card{height:62px}.emoji{font-size:23px}#status{height:16px}}
+</style></head>
+<body><main id="game">
+<header><div class="brand">ARSHIA ROYAL<small>ARENA BATTLE</small></div><div id="timer">03:00</div></header>
+<canvas id="arena" aria-label="Battle arena"></canvas>
+<section id="hud"><div id="status">Choose a card, then tap your side of the arena</div>
+<div class="elixirrow"><span class="elixirlabel">ELIXIR</span><div class="bar"><i id="elixirbar"></i></div><span class="count" id="elixircount">5</span></div>
+<div id="cards"></div><div id="bottomrow"><span>DEFEND • DEPLOY • DESTROY</span><button id="restart">NEW BATTLE ↻</button></div></section>
+<div id="overlay"><div class="modal"><h1 id="resulttitle">VICTORY!</h1><p id="resulttext">The arena belongs to you.</p><button id="playagain" style="background:#e8bd62;border:0;border-radius:10px;padding:12px 24px;font-weight:900">PLAY AGAIN</button></div></div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('arena'),ctx=canvas.getContext('2d'),game=document.getElementById('game');
+const cards=[
+ {name:'Knight',emoji:'🛡️',cost:3,hp:150,dmg:24,range:25,speed:30,color:'#d9b16c',kind:'melee'},
+ {name:'Archer',emoji:'🏹',cost:3,hp:82,dmg:17,range:125,speed:27,color:'#8bd7c3',kind:'ranged'},
+ {name:'Giant',emoji:'🗿',cost:5,hp:360,dmg:38,range:27,speed:17,color:'#c58b65',kind:'tank'},
+ {name:'Mage',emoji:'🔮',cost:4,hp:105,dmg:32,range:105,speed:23,color:'#c29bff',kind:'ranged'}
+];
+let W=500,H=760,dpr=1,units=[],towers=[],elixir=5,enemyElixir=5,selected=0,ended=false,seconds=180,last=0,spawnClock=0,enemyClock=0,particles=[];
+const $=id=>document.getElementById(id);
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);W=r.width;H=r.height;ctx.setTransform(dpr,0,0,dpr,0,0);setupTowers()}
+function setupTowers(){towers=[
+ {x:W*.25,y:H*.13,side:'enemy',type:'princess',hp:520,max:520,range:155,dmg:19,rate:1.05,cd:0},
+ {x:W*.75,y:H*.13,side:'enemy',type:'princess',hp:520,max:520,range:155,dmg:19,rate:1.05,cd:0},
+ {x:W*.5,y:H*.055,side:'enemy',type:'king',hp:950,max:950,range:175,dmg:26,rate:.9,cd:0},
+ {x:W*.25,y:H*.87,side:'player',type:'princess',hp:520,max:520,range:155,dmg:19,rate:1.05,cd:0},
+ {x:W*.75,y:H*.87,side:'player',type:'princess',hp:520,max:520,range:155,dmg:19,rate:1.05,cd:0},
+ {x:W*.5,y:H*.945,side:'player',type:'king',hp:950,max:950,range:175,dmg:26,rate:.9,cd:0}
+]}
+function buildCards(){const el=$('cards');el.innerHTML='';cards.forEach((c,i)=>{const b=document.createElement('button');b.className='card';b.innerHTML='<span class="cost">'+c.cost+'</span><span class="emoji">'+c.emoji+'</span><span class="cname">'+c.name+'</span>';b.onclick=()=>{if(ended)return;selected=i;updateCards()};el.appendChild(b)});updateCards()}
+function updateCards(){[...$('cards').children].forEach((b,i)=>{b.classList.toggle('selected',i===selected);b.disabled=elixir<cards[i].cost||ended})}
+function spawn(side,card,x,y){const lane=x<W/2?W*.25:W*.75;units.push({side,card,x:Math.max(20,Math.min(W-20,x)),y,hp:card.hp,max:card.hp,dmg:card.dmg,range:card.range,speed:card.speed,cd:Math.random()*.3,r:card.kind==='tank'?15:11,hitFlash:0,lane})}
+function deploy(e){if(ended)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<H*.51){$('status').textContent='Deploy on your side of the river!';return}const c=cards[selected];if(elixir<c.cost){$('status').textContent='Not enough elixir';return}elixir-=c.cost;spawn('player',c,x,Math.min(H-55,y));$('status').textContent=c.name+' deployed!';updateCards()}
+canvas.addEventListener('pointerdown',deploy);
+function targetFor(u){let candidates=units.filter(v=>v.side!==u.side);let closest=null,dist=Infinity;for(const v of candidates){const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<dist&&d<Math.max(u.range,42)+u.r+v.r){closest=v;dist=d}}if(closest)return closest;const ts=towers.filter(t=>t.side!==u.side&&((u.side==='player'&&t.y<H*.55)||(u.side==='enemy'&&t.y>H*.45)));ts.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));return ts[0]}
+function update(dt){if(ended)return;elixir=Math.min(10,elixir+dt*.42);enemyElixir=Math.min(10,enemyElixir+dt*.42);spawnClock+=dt;enemyClock+=dt;
+if(enemyClock>3.1){enemyClock=0;const affordable=cards.filter(c=>c.cost<=enemyElixir);if(affordable.length){const c=affordable[Math.floor(Math.random()*affordable.length)];enemyElixir-=c.cost;const x=Math.random()<.5?W*.25:W*.75;spawn('enemy',c,x+((Math.random()-.5)*35),H*.2+Math.random()*H*.12)}}
+for(const u of units){u.cd-=dt;u.hitFlash=Math.max(0,u.hitFlash-dt);const target=targetFor(u);if(target){const d=Math.hypot(target.x-u.x,target.y-u.y);if(d<=u.range+u.r+(target.r||18)+5){if(u.cd<=0){target.hp-=u.dmg;u.cd=u.card.kind==='tank'?.95:.78;particles.push({x:target.x,y:target.y,life:.22,max:.22})}}else{const dx=target.x-u.x,dy=target.y-u.y,len=Math.hypot(dx,dy)||1;u.x+=dx/len*u.speed*dt;u.y+=dy/len*u.speed*dt}}else{u.y+=(u.side==='player'?-1:1)*u.speed*dt}}
+units=units.filter(u=>u.hp>0&&u.y>-30&&u.y<H+30);
+for(const t of towers){t.cd-=dt;if(t.cd<=0){let target=units.filter(u=>u.side!==t.side&&Math.hypot(u.x-t.x,u.y-t.y)<t.range).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];if(target){target.hp-=t.dmg;t.cd=t.rate;particles.push({x:target.x,y:target.y,life:.2,max:.2})}}}
+particles=particles.filter(p=>(p.life-=dt)>0);
+const pKing=towers.find(t=>t.side==='player'&&t.type==='king'),eKing=towers.find(t=>t.side==='enemy'&&t.type==='king');
+if(pKing.hp<=0)finish(false);else if(eKing.hp<=0)finish(true);else if(seconds<=0){const ph=towers.filter(t=>t.side==='player').reduce((s,t)=>s+t.hp,0),eh=towers.filter(t=>t.side==='enemy').reduce((s,t)=>s+t.hp,0);finish(eh<ph)}
+}
+function finish(win){ended=true;$('resulttitle').textContent=win?'VICTORY!':'DEFEAT';$('resulttext').textContent=win?'You conquered the arena. Well played, Royal!':'Your towers have fallen. Rally your troops and try again.';$('overlay').classList.add('show');}
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function drawTower(t){const player=t.side==='player',s=t.type==='king'?34:27;ctx.save();ctx.translate(t.x,t.y);ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,s*.65,s*1.1,8,0,0,Math.PI*2);ctx.fill();rounded(-s,-s,s*2,s*1.8,8,player?'#326fba':'#b64c49','#f7dca0');rounded(-s*.55,-s*1.55,s*1.1,s*.8,6,player?'#5c9cde':'#df7770','#ffe3a2');ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.fillText(t.type==='king'?'♛':'♜',0,2);ctx.fillStyle='#101820';ctx.fillRect(-s,-s-12,s*2,5);ctx.fillStyle=player?'#55e08b':'#ff7777';ctx.fillRect(-s,-s-12,s*2*Math.max(0,t.hp/t.max),5);ctx.restore()}
+function drawUnit(u){ctx.save();ctx.translate(u.x,u.y);ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,10,u.r*1.2,5,0,0,7);ctx.fill();ctx.fillStyle=u.side==='player'?'#4b9ce7':'#e65c59';ctx.strokeStyle=u.card.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,u.r,0,7);ctx.fill();ctx.stroke();ctx.font=(u.r+7)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(u.card.emoji,0,0);ctx.fillStyle='#111';ctx.fillRect(-u.r,-u.r-8,u.r*2,3);ctx.fillStyle='#66ed91';ctx.fillRect(-u.r,-u.r-8,u.r*2*Math.max(0,u.hp/u.max),3);ctx.restore()}
+function render(){ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#527d51');g.addColorStop(.49,'#6d995d');g.addColorStop(.51,'#6d995d');g.addColorStop(1,'#46754c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#ffffff0b';for(let i=0;i<8;i++)ctx.fillRect(i*W/8,0,1,H);
+ctx.fillStyle='#3d9ac0';ctx.fillRect(0,H*.465,W,H*.07);ctx.fillStyle='#ffffff30';for(let i=0;i<8;i++)ctx.fillRect(i*W/8,H*.48,22,2);
+for(const x of [W*.25,W*.75]){rounded(x-18,H*.445,36,H*.11,5,'#b99b6d','#f2d5a0');ctx.fillStyle='#f4e3bb';ctx.fillRect(x-14,H*.445,28,H*.11)}
+ctx.strokeStyle='#ffffff20';ctx.setLineDash([6,7]);ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+towers.forEach(drawTower);units.forEach(drawUnit);particles.forEach(p=>{ctx.globalAlpha=p.life/p.max;ctx.fillStyle='#ffe59b';ctx.beginPath();ctx.arc(p.x,p.y,5+(1-p.life/p.max)*10,0,7);ctx.fill();ctx.globalAlpha=1});
+ctx.fillStyle='#fff9';ctx.font='900 10px system-ui';ctx.textAlign='center';ctx.fillText('ENEMY TERRITORY',W/2,H*.035);ctx.fillText('YOUR TERRITORY',W/2,H*.985);
+}
+function ui(){ $('elixirbar').style.width=(elixir*10)+'%';$('elixircount').textContent=Math.floor(elixir);updateCards();const m=Math.floor(seconds/60),s=Math.floor(seconds%60);$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!ended){seconds=Math.max(0,seconds-dt);update(dt)}render();ui();requestAnimationFrame(loop)}
+function reset(){units=[];particles=[];elixir=5;enemyElixir=5;seconds=180;ended=false;selected=0;setupTowers();$('overlay').classList.remove('show');$('status').textContent='Choose a card, then tap your side of the arena';updateCards()}
+$('restart').onclick=reset;$('playagain').onclick=reset;window.addEventListener('resize',resize);buildCards();resize();requestAnimationFrame(loop);
+})();
+</script></body></html>
