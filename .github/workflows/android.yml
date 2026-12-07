@@ -20,11 +20,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Download and bundle local Three.js engine
+      - name: Bundle and verify offline game assets
         run: |
-          curl -fL --retry 4 --retry-delay 2 https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.1/three.min.js -o app/src/main/assets/three.min.js
-          test -s app/src/main/assets/three.min.js
           cp index.html app/src/main/assets/index.html
+          test -s app/src/main/assets/three.module.js
           test -s app/src/main/assets/royal3d.js
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
