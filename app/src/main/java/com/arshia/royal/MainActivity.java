@@ -35,10 +35,14 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(16,21,27));
         getWindow().setNavigationBarColor(Color.rgb(11,17,24));
         web = new WebView(this);
+        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         web.setBackgroundColor(Color.rgb(11,17,24));
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setLoadsImagesAutomatically(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
