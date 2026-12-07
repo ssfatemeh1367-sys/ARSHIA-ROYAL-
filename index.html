@@ -5,12 +5,12 @@
 <style>
 :root{--gold:#ffd77c;--gold2:#a96b25;--bg:#090d17;--panel:#172238;--cyan:#73d8ed;--red:#ff6677;--green:#73e6a1}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080c15;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:manipulation}
-body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 15%,#344b68,#090d17 70%)}
-#game{position:relative;width:min(100vw,56.25vh);height:min(100dvh,177.78vw);max-width:560px;max-height:1000px;display:flex;flex-direction:column;background:#101a2b;overflow:hidden;box-shadow:0 0 55px #000c;border:1px solid #ffffff20}
+body{display:flex;align-items:stretch;justify-content:stretch;background:#080c15;overscroll-behavior:none}
+#game{position:relative;width:100vw;height:100dvh;max-width:none;max-height:none;display:flex;flex-direction:column;background:#101a2b;overflow:hidden;box-shadow:none;border:0;min-height:0}
 header{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:linear-gradient(110deg,#17253a,#263a53);border-bottom:1px solid #ffffff24}
 .brand{font-weight:1000;letter-spacing:1.5px;color:var(--gold);font-size:18px;text-shadow:0 2px 9px #000}.brand small{display:block;font-size:8px;letter-spacing:3px;color:#d9e3e7;text-align:center}
 .hright{display:flex;align-items:center;gap:7px}.pill{font-weight:900;background:#0a1322;border:1px solid #ffffff30;padding:6px 9px;border-radius:10px;font-size:11px}.mini{background:linear-gradient(#3d5874,#1b2c43);border:1px solid #ffffff40;color:#fff;border-radius:9px;padding:7px 9px;font-weight:900}
-#arena{display:block;width:100%;flex:1;min-height:0;background:#487b54}
+#arena{display:block;width:100%;flex:1;min-height:0;background:#487b54;touch-action:pan-y}
 #hud{flex:none;padding:7px 10px 10px;background:linear-gradient(#1b2a40,#101827);border-top:1px solid #ffffff24}
 #status{height:18px;text-align:center;font-size:10px;color:#d8e1e4;letter-spacing:.3px}
 .elixirrow{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.elixirlabel{font-size:10px;font-weight:1000;color:#e5b7ff}.bar{height:10px;flex:1;background:#080e15;border:1px solid #ffffff30;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#8b45d4,#e8a7ff);border-radius:20px;transition:width .12s}.count{font-size:13px;font-weight:900;color:#f0d7ff;width:26px;text-align:right}
@@ -25,6 +25,25 @@ button{font:inherit;cursor:pointer}.goldbtn{background:linear-gradient(#ffe69b,#
 #profilebar{position:absolute;z-index:3;top:61px;left:8px;display:flex;gap:6px;pointer-events:none}#profilebar span{font-size:10px;font-weight:900;background:#081323bb;border:1px solid #ffffff35;border-radius:9px;padding:5px 8px}
 #resulttitle{font-size:30px}
 @media(max-height:680px){header{height:46px}.card{height:58px}.emoji{font-size:21px}#hud{padding:4px 8px 7px}.overlay{padding:12px}.modal{padding:17px}}
+
+/* ROYAL LEGENDS full-screen mobile edition */
+:root{--gold:#ffe49a;--gold2:#b77a2d}
+header{height:clamp(44px,7.2dvh,62px);padding-inline:clamp(8px,2.4vw,18px);background:linear-gradient(180deg,#324b68,#111e32 88%);box-shadow:0 5px 16px #0008;z-index:2}
+.brand{font-size:clamp(15px,4vw,21px)}
+#hud{padding:clamp(5px,1.4dvh,12px) clamp(7px,2vw,14px) max(7px,env(safe-area-inset-bottom));box-shadow:0 -8px 22px #0008}
+.card{height:clamp(55px,10.2dvh,86px);border-radius:13px;background:linear-gradient(145deg,#607c9a,#263d5a 42%,#111d31);box-shadow:0 6px 0 #070d18,0 10px 18px #0008,inset 0 2px 2px #ffffff55}
+.card .emoji{font-size:clamp(21px,5.8vw,32px);line-height:1.05}
+.cname{font-size:clamp(9px,2.5vw,12px)}
+.overlay{backdrop-filter:blur(8px)}
+.modal{max-width:470px;border-radius:25px;background:linear-gradient(145deg,#3b5574,#182b45 45%,#0b1425);box-shadow:0 24px 70px #000e,inset 0 2px 0 #ffffff35}
+.menuBtns{max-width:330px}
+.ghostbtn{box-shadow:0 5px 0 #070d18,0 9px 18px #0008,inset 0 1px 0 #ffffff35}
+.goldbtn{box-shadow:0 6px 0 #70471e,0 10px 20px #0008,inset 0 1px 0 #fff8}
+.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.statbox{padding:11px 8px;border:1px solid #ffffff24;border-radius:13px;background:linear-gradient(145deg,#314a68,#101b2d);box-shadow:inset 0 1px #ffffff22}
+.statbox b{display:block;color:#ffe09a;font-size:19px}.statbox small{font-size:10px;color:#c5d5e4}
+.xptrack{height:9px;border-radius:20px;background:#07101d;overflow:hidden;border:1px solid #ffffff28}.xptrack i{display:block;height:100%;background:linear-gradient(90deg,#56c9ed,#e4f7ff,#e7bd60);border-radius:20px}
+.detailbtn{width:100%;margin-top:8px}
 </style></head>
 <body><main id="game">
 <header><div class="brand">ARSHIA ROYAL<small>LEGENDS RISE • ARENA</small></div><div class="hright"><span class="pill" id="levelpill">LV 1</span><span class="pill" id="timer">03:00</span><button class="mini" id="homebtn">⌂</button></div></header>
