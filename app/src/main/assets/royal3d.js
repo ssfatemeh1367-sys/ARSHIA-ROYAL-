@@ -73,6 +73,8 @@ function makeTroop(u){
  }else if(mage){
   cyl(mainArm,M.wood,0,-.62,.05,.045,.065,1.12,8);const orb=ball(mainArm,M.crystal,0,-1.2,.05,.2,12);const halo=mesh(mainArm,new THREE.TorusGeometry(.27,.025,7,24),M.gold,0,-1.2,.05);halo.rotation.x=Math.PI/2;
   const aura=mesh(g,new THREE.TorusGeometry(.58,.025,6,32),M.purple,0,.07,0);aura.rotation.x=Math.PI/2;
+ }else if(kind==='Spearman'){
+  cyl(mainArm,M.wood,0,-.72,.04,.045,.055,1.42,8);const spearTip=mesh(mainArm,new THREE.ConeGeometry(.12,.34,6),M.iron,0,-1.55,.04);spearTip.rotation.x=Math.PI;
  }else if(giant){
   cyl(mainArm,M.wood,0,-.62,.04,.13,.18,1.18,10);ball(mainArm,M.stone,0,-1.22,.04,.29,10);for(let i=0;i<5;i++){const stud=ball(mainArm,gold,Math.cos(i*1.25)*.22,-1.2,Math.sin(i*1.25)*.22,.055,7)}
  }else{
