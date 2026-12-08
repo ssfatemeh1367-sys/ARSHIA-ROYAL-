@@ -16,6 +16,9 @@ import android.webkit.WebResourceResponse;
 import android.webkit.JavascriptInterface;
 import android.graphics.Color;
 import android.net.wifi.WifiManager;
+import android.net.Uri;
+import android.content.Intent;
+import android.webkit.ValueCallback;
 import android.content.Context;
 import androidx.webkit.WebViewAssetLoader;
 import java.io.*;
@@ -24,6 +27,8 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private ValueCallback<Uri[]> filePathCallback;
+    private static final int PICK_IMAGE_REQUEST = 201;
     private WebViewAssetLoader assetLoader;
     private volatile ServerSocket serverSocket;
     private volatile Socket peerSocket;
@@ -155,10 +160,30 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) { return assetLoader.shouldInterceptRequest(request.getUrl()); }
         });
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("image/*");
+                try { startActivityForResult(Intent.createChooser(intent, "Choose profile picture"), PICK_IMAGE_REQUEST); }
+                catch (Exception e) { filePathCallback = null; return false; }
+                return true;
+            }
+        });
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web);
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_IMAGE_REQUEST && filePathCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) result = new Uri[]{data.getData()};
+            filePathCallback.onReceiveValue(result);
+            filePathCallback = null;
+        }
     }
     @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
     @Override protected void onDestroy() { new RoyalBridge().stopRoom(); super.onDestroy(); }
